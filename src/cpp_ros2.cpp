@@ -5,7 +5,10 @@
 #include <memory>
 #include <string>
 
+#include "raylib.h"
+
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp/executors/multi_threaded_executor.hpp"
 
 // Extra Includes
 #include "global_dev_utils/diagnostic_utils.hpp"
@@ -15,6 +18,8 @@
 
 // Custom Message Includes
 #include "autodrive_msgs/msg/vehicle_state.hpp"
+
+#include <thread>
 
 using std::placeholders::_1;
 using namespace std::chrono_literals;
@@ -109,8 +114,48 @@ private:
 };
 
 int main(int argc, char *argv[]) {
+  printf("Initializing\n");
   rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<CppROS2>());
+
+  printf("Creating node\n");
+  auto node = std::make_shared<CppROS2>();
+  printf("Created node\n");
+
+  rclcpp::executors::MultiThreadedExecutor exec(rclcpp::ExecutorOptions(), 1);
+  exec.add_node(node);
+
+  printf("Added node\n");
+
+  std::thread exec_thread([&] () {	
+	exec.spin();
+	});
+
+  printf("Node is running\n");
+
+  //------------------------------------------------------------------------------
+  // Rendering
+
+  // This should just make a window appear
+
+  const char *title = "hmi_test";
+
+  SetConfigFlags(FLAG_VSYNC_HINT);
+  InitWindow(800, 800, title);
+  SetWindowMinSize(640, 640);
+  SetTargetFPS(30);
+
+  while (!WindowShouldClose()) {
+	  BeginDrawing();
+	  ClearBackground(MAROON);
+	  EndDrawing();
+  }
+
+  CloseWindow();
+
+  if (exec_thread.joinable())
+	  exec_thread.join();
+
   rclcpp::shutdown();
+
   return 0;
 }

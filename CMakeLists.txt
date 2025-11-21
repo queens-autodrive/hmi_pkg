@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(cpp_ros2_pkg)
+project(hmi_pkg)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -12,12 +12,21 @@ find_package(std_msgs REQUIRED)
 find_package(global_dev_utils REQUIRED)
 find_package(autodrive_msgs REQUIRED)
 find_package(diagnostic_msgs REQUIRED)
+find_package(raylib 4.0 REQUIRED)
 
-add_executable(cpp_ros2 src/cpp_ros2.cpp)
-ament_target_dependencies(cpp_ros2 rclcpp std_msgs global_dev_utils autodrive_msgs diagnostic_msgs)
+add_executable(hmi_test src/cpp_ros2.cpp)
+target_link_libraries(hmi_test raylib)
+
+ament_target_dependencies(hmi_test 
+  rclcpp
+  std_msgs 
+  global_dev_utils 
+  autodrive_msgs 
+  diagnostic_msgs
+  )
 
 install(TARGETS
-  cpp_ros2
+  hmi_test
   DESTINATION lib/${PROJECT_NAME})
 
 # uncomment the following section in order to fill in
