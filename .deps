@@ -1,0 +1,10 @@
+[GIT]
+# <repo-url> [dest-folder] [branch (optional)]
+https://github.com/queens-autodrive/autodrive_msgs.git autodrive_msgs
+https://github.com/queens-autodrive/global_dev_utils.git global_dev_utils
+
+[ROS_APT]
+# ROS packages (without ros-${ROS_DISTRO}- prefix)
+
+[APT]
+# plain apt deps missed by rosdep
